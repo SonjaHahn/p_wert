@@ -1,0 +1,471 @@
+---
+title: "Was ist ein $p$-Wert?"
+subtitle: "Lehrvortrag im Rahmen des Hearings für die Professur Erziehungswissenschaft mit Schwerpunkt empirische Forschungsmethoden"
+author: "Dr. Sonja Hahn"
+format: 
+  revealjs: 
+    theme: default
+    smaller: true
+server: shiny
+---
+
+## Über mich...
+
+:::: {.columns}
+
+::: {.column width="70%"}
+- Studium Psychologie Universität Freiburg 
+- Promotion Universität Jena 
+- Pädagogische Hochschule Karlsruhe
+- Hochschule Darmstadt
+- DIPF – alea.schule Plattform
+
+<br>
+
+... und immer wieder Mathe und Forschungsmethoden
+
+:::
+
+::: {.column width="30%"}
+
+<br>
+
+![](images/portrait1.png)
+
+
+:::
+
+
+
+
+
+
+::::
+
+
+
+
+
+
+## Überblick
+
+:::: {.columns}
+
+::: {.column width="80%"}
+
+- Wo begegnen Ihnen $p$-Werte?
+  - Verschiedene Kontexte ...
+- Was ist ein $p$-Wert?
+  - **War es Jelly?**
+  - ... eine Definition 
+  - ... und ein zweites Beispiel
+- Ausblick
+  - Good to know :)
+  - Aufgaben und weiterführende Materialien
+
+ **Lernziel: Grundlegende Idee hinter $p$-Werten kennen**
+
+:::
+
+::: {.column width="20%"}
+
+
+Folien:
+
+{{< qrcode https://sohshiny.shinyapps.io/p_wert >}} 
+
+:::
+
+::::
+
+# ... $p$-Werte? 
+
+## Wo begegnen Ihnen $p$-Werte? 
+
+
+:::: {.columns}
+
+::: {.column width="40%"}
+::: {.fragment}
+Schreibweisen:
+
+- **$p = 0.03$**
+- **$p \leq 0.05$** 
+- "signifikant": **$^*$**
+:::
+
+::: {.fragment}
+Vorkommen:
+
+- Wissenschaftliche Studie
+- Abschlussarbeit / Curriculum
+- Presse / Medien
+- Software-Entwicklung  <br>(A/B-Tests)
+- "Entscheiden unter Unsicherheit im Alltag"
+
+:::
+
+:::
+
+::: {.column width="60%"}
+
+::: {.fragment}
+Beispielstudie zu Darstellungen in Lernmaterialien
+
+<img src="images/split.png" width="200" align="top">
+<img src="images/integrated.png" width="200" align="top">
+<img src="images/move.png" width="200" align="top">
+
+
+![Tindall-Ford et al., 2015](images/result_psg.png)
+:::
+
+
+:::
+
+::::
+
+# War es Jelly?
+
+## War es Jelly?
+
+:::: {.columns}
+
+::: {.column width="70%"}
+Infos: 
+
+- Die Tüte ist offen...
+- Jelly isst nur <span style="color:#FFC50F">**gelbe**</span> Gummibärchen...
+
+Fragen:
+
+- Wie viele Gummibärchen sind in der Tüte?
+- Wie viele davon sind <span style="color:#FFC50F">**gelb**</span>?
+- *Ab wann* würden Sie sagen, Jelly ist verdächtig?
+
+:::
+
+::: {.column width="30%"}
+
+<img src=images/haribo.png style="transform: rotate(10deg);" />
+
+<center>**???**</center>
+
+![](images/krake2.png){fig-align="center"}
+:::
+::::
+
+
+
+## Ein Indizienbeweis
+
+**Zwei Möglichkeiten:**
+
+1. Es war Jelly - "schuldig" ("Alternativhypothese")
+
+::: {.fragment .highlight-blue}
+0. Es war Jelly nicht - "unschuldig" ("Nullhypothese")
+:::
+
+**Annahmen und Vorwissen:**
+
+- Jelly isst nur gelbe Gummibärchen
+- Die 6 Farben von Gummibärchen werden gleichmäßig produziert
+- In der Tüte sind ... Gummibärchen
+
+![](images/krake2.png){fig-align="right"}
+
+## <span style="color:#2997FF">Im Zweifel für den Angeklagten!</span>
+
+- Also **etwa** $\frac{1}{6}$ der Gummibärchen sollten gelb sein, das sind ...
+- Wie plausibel (Wahrscheinlichkeit $p$) ist dann das vorhandene Ergebnis?
+
+
+```{r}
+#| panel: sidebar
+
+      sliderInput("N", "Anzahl alle Gummibärchen (N):",
+                  min = 1, max = 120, value = 84, step = 1, ticks = FALSE)
+      sliderInput("n", "Anzahl gelbe Gummibärchen (n):",
+                  min = 0, max = 120, value = 14, step = 1, ticks = FALSE)
+      
+      checkboxInput("show_N", "alle Gummibärchen", value = FALSE)
+      checkboxInput("show_n", "gelbe Gummibärchen", value = FALSE)
+      checkboxInput("color_pvalue", "p-Wert einzeichnen", value = FALSE)
+      checkboxInput("show_pvalue", "p-Wert ausgeben", value = FALSE)
+
+```
+
+```{r}
+#| panel: fill
+plotOutput("distPlot")
+```
+
+```{r}
+#| context: server
+
+library(ggplot2)
+p <- 1/6
+  
+  # n-Slider an N anpassen
+  observeEvent(input$N, {
+    updateSliderInput(session, "n",
+                      min = 0,
+                      max = input$N,
+                      value = min(input$n, input$N),
+                      step = 1)
+  })
+  
+  dist_data <- reactive({
+    k <- 0:input$N
+    data.frame(
+      k = k,
+      prob = dbinom(k, size = input$N, prob = p),
+      region = ifelse(k <= input$n, "P(X ≤ n)", "Rest")
+    )
+  })
+  
+
+
+  
+  output$distPlot <- renderPlot({
+    df <- dist_data()
+    
+    p_color <- if (input$color_pvalue) "#FFC50F" else "grey80"
+    
+      g <- ggplot(df, aes(x = k, y = prob, fill = region)) +
+        geom_col(color = "grey25", width = 0.9) +
+        scale_fill_manual(values = c("P(X ≤ n)" = p_color, "Rest" = "grey80"))+
+      labs(
+        x = "Anzahl gelbe Gummibärchen",
+        y = "Wahrscheinlichkeit"
+      ) +
+      theme_minimal(base_size = 14) +
+      theme(legend.title = element_blank(),
+            legend.position = "none",
+            axis.title.x=element_text(hjust=0, size = 20),
+            axis.title.y=element_text(size = 20),
+            axis.text.x = element_text(size=20),
+            axis.text.y = element_text(size=20))
+    
+    
+    
+    if (isTRUE(input$show_pvalue)) {
+      g <- g + annotate(geom = 'text', label = paste0("p = ", 
+                  sprintf("%.3f", pbinom(input$n, size = input$N, prob = p))),
+                  size = 7, x = -Inf, y = Inf, hjust = 0, vjust = 1)
+    }
+    
+    if (isTRUE(input$show_N)) {
+      g <- g + geom_vline(xintercept = input$N, color = "grey25", linewidth = 2)
+    }
+    
+    if (isTRUE(input$show_n)) {
+      g <- g + geom_vline(xintercept = input$n, color = "#FFC50F", linewidth = 2)
+    }
+    
+    g
+  })
+```
+
+## Eine Definition & eine Argumentation
+
+Der $p$-Wert ist die Wahrscheinlichkeit
+
+für das vorhandene oder ein extremeres Ergebnis ("Daten")
+
+unter der <span style="color:#2997FF">Annahme$^1$</span>, dass die Nullhypothese stimmt.
+
+<br><br>
+
+::: {.fragment}
+Die Argumentation:
+
+- Wenn der $p$-Wert niedrig ist (z.B. 0.05 oder kleiner) ...
+:::
+::: {.fragment}
+  - ... ist das Ergebnis unter dieser <span style="color:#2997FF">Annahme$^1$</span> 
+  unplausibel (aber nicht unmöglich)
+  - ... und wir vermuten, dass die Nullhypothese nicht stimmt,
+  - ... also wird es vermutlich Jelly gewesen sein ("Alternativhypothese").
+:::
+
+
+<span style="color:#2997FF">$^1$ Im Zweifel für den Angeklagten!</span>
+
+# ... ein zweites Beispiel
+
+## Das Beispiel vom Anfang
+
+:::: {.columns}
+
+::: {.column width="40%"}
+
+**Zu erwartende Testleistungen...**
+
+1. ...  sind unterschiedlich ("Alternativhypothese")
+
+::: {.fragment .highlight-blue}
+0. ... sind gleich ("Nullhypothese")
+:::
+
+... über die drei Gruppen hinweg
+bzw. für paarweise Vergleiche
+
+<br>
+
+
+**Annahmen und Vorwissen:**
+
+- Gruppen (Vergleichbarkeit zu Beginn? Dropout?)
+- Versuchsdurchführung (spicken?)
+- Testwerte "normalverteilt"
+
+:::
+
+
+
+
+
+::: {.column width="60%"}
+
+Beispielstudie zu Darstellungen in Lernmaterialien
+
+<img src="images/split.png" width="200" align="top">
+<img src="images/integrated.png" width="200" align="top">
+<img src="images/move.png" width="200" align="top">
+
+
+![Tindall-Ford et al., 2015: $p$-Werte über bzw. unter dem Niveau von 0.05](images/result_psg.png)
+
+
+:::
+
+
+
+::::
+
+# Ausblick
+
+## Good to know :)
+
+:::: {.columns}
+
+::: {.column width="40%"}
+
+- Sehr weit verbreitet und gut anpassbar: "Generelle Währung"
+- Komlexe Grundidee: <br> Häufig Fehlinterpretationen
+- Entwicklung von Alternativen (z.B. Bayes-Statistik)
+- $p$-value hacking als Negativ-Praxis
+
+
+- U.a. abhängig von Stichproben-größe ("statistisch bedeutsam")
+- "Praktische Bedeutsamkeit" wird zusätzlich berichtet
+- Sagt nichts über die Qualität des Aufbaus der Studie aus!
+
+
+
+
+:::
+
+::: {.column width="60%"}
+
+Beispielstudie zu Darstellungen in Lernmaterialien
+
+<img src="images/split.png" width="200" align="top">
+<img src="images/integrated.png" width="200" align="top">
+<img src="images/move.png" width="200" align="top">
+
+
+![Tindall-Ford et al., 2015](images/result_ps_dsg.png)
+:::
+
+
+
+::::
+
+## Aufgaben/weiterführende Materialien
+
+- Aufgaben
+  - Suchen Sie in wissenschaftlichen Artikeln nach $p$-Werten.
+  - Erklären Sie das Konzept des $p$-Wertes einer anderen Person.
+  - Erklären Sie den [Comic hinter diesem Link](https://xkcd.com/882/).
+- Weiterführende Materialien
+  - [Informationsportal Forschungsmethoden PH Freiburg](https://www.ph-freiburg.de/abug/institut/fachrichtung-forschungsmethoden-der-gesundheitswissenschaften/informationsportal-forschungsmethoden/themenbereich-5-signifikanz.html)
+  - [Wikipedia-Artikel](https://de.wikipedia.org/wiki/P-Wert)
+  - [App: Inferenzstatistik](https://gauss.metpsy.uni-jena.de/rshiny/sonja/signapp/)
+  - [App: p-hacker](https://www.shinyapps.org/apps/p-hacker/)
+  - [App: Null- vs Alternativhypothese](https://www.shinyapps.org/apps/vs-mpr/)
+- Tindall-Ford, Agostinho, Bokosmaty, Paas, & Chandler (2015). Computer-based learning of geometry from integrated and split attention worked examples: The power of self-management. *Educational Technology and Society*, 18 (4), 89–99.
+
+
+
+
+
+## Zusammenfassung
+
+- Wo begegnen Ihnen $p$-Werte?
+  - $p$-Werte kommen in wissenschaftlichen und alltagsnahen Kontexten vor
+- Was ist ein $p$-Wert?
+  - Absicherung gegen Zufallsschwankungen
+  - "Der Trick mit der Nullhypothese"
+  - "Wahrscheinlichkeit" der "Daten" unter "Nullhypothese" + "Annahmen"
+- Ausblick
+  - Wichtig, aber komplex und allein kein "Qualitätssiegel"
+
+ **Lernziel: Grundlegende Idee hinter $p$-Werten kennen**
+
+
+
+
+## Danke für Ihre Aufmerksamkeit!
+
+
+:::: {.columns}
+
+::: {.column width="30%"} 
+
+
+
+<br><br><br>
+<br>
+
+![](images/krake2.png)
+
+:::
+
+::: {.column width="15%"} 
+
+<br><br><br>
+<br><br><br>
+<br>
+
+![](images/g_gb.png)
+
+:::
+
+::: {.column width="25%"} 
+
+
+:::
+
+::: {.column width="30%"} 
+
+<br><br>
+
+![](images/portrait1.png)
+
+:::
+
+::: {.column width="80%"} 
+[Folien: https://sohshiny.shinyapps.io/p_wert](https://sohshiny.shinyapps.io/p_wert)
+
+[Dateien: https://github.com/SonjaHahn/p_wert](https://github.com/SonjaHahn/p_wert)
+:::
+
+::: {.column width="20%"} 
+&nbsp; &nbsp; [![CC-by](images/CC_BY-SA_icon.svg)](http://creativecommons.org/licenses/by/4.0/)  
+Sonja Hahn
+:::
+
+::::
