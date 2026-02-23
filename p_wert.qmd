@@ -1,6 +1,6 @@
 ---
 title: "Was ist ein $p$-Wert?"
-subtitle: "Lehrvortrag im Rahmen des Hearings für die Professur Erziehungswissenschaft mit Schwerpunkt empirische Forschungsmethoden"
+subtitle: "Seminar im Rahmen des Hearings für die Professur Erziehungswissenschaft mit Schwerpunkt empirische Forschungsmethoden"
 author: "Dr. Sonja Hahn"
 format: 
   revealjs: 
@@ -161,10 +161,10 @@ Fragen:
 
 **Zwei Möglichkeiten:**
 
-1. Es war Jelly - "schuldig" ("Alternativhypothese")
+1. Es war Jelly - "schuldig" ("Alternativ-Hypothese")
 
 ::: {.fragment .highlight-blue}
-0. Es war Jelly nicht - "unschuldig" ("Nullhypothese")
+0. Es war Jelly nicht - "unschuldig" ("Null-Hypothese")
 :::
 
 **Annahmen und Vorwissen:**
@@ -274,7 +274,7 @@ Der $p$-Wert ist die Wahrscheinlichkeit
 
 für das vorhandene oder ein extremeres Ergebnis ("Daten")
 
-unter der <span style="color:#2997FF">Annahme$^1$</span>, dass die Nullhypothese stimmt.
+unter der <span style="color:#2997FF">Annahme$^1$</span>, dass die Null-Hypothese stimmt.
 
 <br><br>
 
@@ -286,8 +286,8 @@ Die Argumentation:
 ::: {.fragment}
   - ... ist das Ergebnis unter dieser <span style="color:#2997FF">Annahme$^1$</span> 
   unplausibel (aber nicht unmöglich)
-  - ... und wir vermuten, dass die Nullhypothese nicht stimmt,
-  - ... also wird es vermutlich Jelly gewesen sein ("Alternativhypothese").
+  - ... und wir vermuten, dass die Null-Hypothese nicht zutrifft,
+  - ... also wird es vermutlich Jelly gewesen sein ("Alternativ-Hypothese").
 :::
 
 
@@ -303,10 +303,10 @@ Die Argumentation:
 
 **Zu erwartende Testleistungen...**
 
-1. ...  sind unterschiedlich ("Alternativhypothese")
+1. ...  sind unterschiedlich ("Alternativ-Hypothese")
 
 ::: {.fragment .highlight-blue}
-0. ... sind gleich ("Nullhypothese")
+0. ... sind gleich ("Null-Hypothese")
 :::
 
 ... über die drei Gruppen hinweg
@@ -317,8 +317,8 @@ bzw. für paarweise Vergleiche
 
 **Annahmen und Vorwissen:**
 
-- Gruppen (Vergleichbarkeit zu Beginn? Dropout?)
-- Versuchsdurchführung (spicken?)
+- Gruppen (Wer? Vergleichbar zu Beginn? Dropout?)
+- Versuchsdurchführung (Spicken?)
 - Testwerte "normalverteilt"
 
 :::
@@ -395,7 +395,7 @@ Beispielstudie zu Darstellungen in Lernmaterialien
   - [Wikipedia-Artikel](https://de.wikipedia.org/wiki/P-Wert)
   - [App: Inferenzstatistik](https://gauss.metpsy.uni-jena.de/rshiny/sonja/signapp/)
   - [App: p-hacker](https://www.shinyapps.org/apps/p-hacker/)
-  - [App: Null- vs Alternativhypothese](https://www.shinyapps.org/apps/vs-mpr/)
+  - [App: Null- vs Alternativ-Hypothese](https://www.shinyapps.org/apps/vs-mpr/)
 - Tindall-Ford, Agostinho, Bokosmaty, Paas, & Chandler (2015). Computer-based learning of geometry from integrated and split attention worked examples: The power of self-management. *Educational Technology and Society*, 18 (4), 89–99.
 
 
@@ -408,8 +408,8 @@ Beispielstudie zu Darstellungen in Lernmaterialien
   - $p$-Werte kommen in wissenschaftlichen und alltagsnahen Kontexten vor
 - Was ist ein $p$-Wert?
   - Absicherung gegen Zufallsschwankungen
-  - "Der Trick mit der Nullhypothese"
-  - "Wahrscheinlichkeit" der "Daten" unter "Nullhypothese" + "Annahmen"
+  - "Der Trick mit der Null-Hypothese"
+  - "Wahrscheinlichkeit" der "Daten" unter "Null-Hypothese" + "Annahmen"
 - Ausblick
   - Wichtig, aber komplex und allein kein "Qualitätssiegel"
 
